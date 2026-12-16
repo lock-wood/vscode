@@ -31,21 +31,7 @@ that file, not `themes/lock-wood-color-theme.json`.
 npm install       # once, installs vsce
 npm run build     # regenerate themes/lock-wood-color-theme.json
 npm run package   # build a .vsix (runs the build first)
-npm run publish   # publish to the Marketplace (runs the build first)
 ```
-
-### Releasing
-
-1. Bump `version` in `package.json` and add an entry to `CHANGELOG.md`.
-2. `npm run package` and install the `.vsix` locally to check it.
-3. Push to GitHub. The Marketplace page resolves README images and links
-   against the `repository` URL.
-4. `npx vsce login lock-wood` (once, with an Azure DevOps personal access
-   token that has the **Marketplace › Manage** scope), then `npm run publish`.
-
-To preview changes, open this folder in VS Code and press <kbd>F5</kbd>. The
-theme reloads in the Extension Development Host each time you run
-`npm run build`.
 
 ## Customising
 
