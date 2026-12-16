@@ -1,0 +1,57 @@
+{
+  "name": "lock-wood",
+  "displayName": "lock-wood",
+  "description": "A calm, muted dark colour scheme: dusty rose, sage, ochre, slate blue and mauve on charcoal.",
+  "version": "0.1.0",
+  "publisher": "lock-wood",
+  "author": "Jakub Gawlik <caasi.dev>",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1A1C20",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lock-wood/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/lock-wood/vscode/issues"
+  },
+  "homepage": "https://lock-wood.xyz",
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "color theme",
+    "dark theme",
+    "dark",
+    "muted",
+    "low contrast",
+    "pastel",
+    "lock-wood"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "lock-wood",
+        "uiTheme": "vs-dark",
+        "path": "./themes/lock-wood-color-theme.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1"
+  }
+}

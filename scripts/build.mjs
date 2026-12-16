@@ -1,0 +1,1008 @@
+// Generates themes/lock-wood-color-theme.json from the lock-wood palette.
+// Run with: npm run build
+//
+// The mapping mirrors the Neovim port (github.com/lock-wood/neovim) so the
+// two editors look the same.
+
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const p = {
+  // Backgrounds
+  bg_primary: "#1a1c20",
+  bg_secondary: "#242832",
+  bg_dark: "#14161a",
+  bg_highlight: "#2c313d",
+  border: "#484453",
+
+  // ANSI "dark" row
+  black_dark: "#4e505b",
+  red_dark: "#c08281",
+  green_dark: "#759c75",
+  yellow_dark: "#aa9980",
+  blue_dark: "#254a65",
+  magenta_dark: "#ae85ab",
+  cyan_dark: "#699b98",
+  white_dark: "#b6b2c6",
+
+  // ANSI "bright" row
+  black_bright: "#504c5e",
+  red_bright: "#b48787",
+  green_bright: "#699f68",
+  yellow_bright: "#9b9361",
+  blue_bright: "#587b98",
+  magenta_bright: "#af98c1",
+  cyan_bright: "#6b9b97",
+  white_bright: "#b7b2c1",
+
+  // Muted diff tints
+  diff_add_bg: "#233025",
+  diff_change_bg: "#302d20",
+  diff_delete_bg: "#342222",
+  diff_text_bg: "#2d3e34",
+};
+
+// Append an alpha channel (0–1) to a #rrggbb colour.
+const a = (hex, alpha) =>
+  hex + Math.round(alpha * 255).toString(16).padStart(2, "0");
+
+// Semantic roles (same as the Neovim port)
+const fg = p.white_bright;
+const comment = p.black_bright;
+const dim = p.black_dark;
+const keyword = p.magenta_bright;
+const func = p.blue_bright;
+const type = p.cyan_bright;
+const constant = p.red_bright;
+const string = p.green_bright;
+const operator = p.white_dark;
+const identifier = p.white_dark;
+const error = p.red_bright;
+const warning = p.yellow_bright;
+const info = p.cyan_bright;
+const hint = p.blue_bright;
+const selection = p.blue_dark; // lists, menus, widgets
+const textSelection = p.blue_bright; // selected text in editor, inputs, terminal
+const accent = p.blue_bright;
+
+const colors = {
+  // ── Base ──────────────────────────────────────────────────────────
+  foreground: fg,
+  descriptionForeground: p.white_dark,
+  disabledForeground: dim,
+  errorForeground: error,
+  focusBorder: a(accent, 0.6),
+  contrastBorder: "#00000000",
+  "widget.shadow": "#00000066",
+  "widget.border": p.border,
+  "selection.background": textSelection,
+  "icon.foreground": p.white_dark,
+  "sash.hoverBorder": accent,
+  "textLink.foreground": p.blue_bright,
+  "textLink.activeForeground": p.cyan_bright,
+  "textPreformat.foreground": p.green_dark,
+  "textPreformat.background": p.bg_secondary,
+  "textBlockQuote.background": p.bg_secondary,
+  "textBlockQuote.border": p.border,
+  "textCodeBlock.background": p.bg_secondary,
+  "textSeparator.foreground": p.border,
+  "progressBar.background": accent,
+
+  // ── Window / title bar ───────────────────────────────────────────
+  "titleBar.activeBackground": p.bg_dark,
+  "titleBar.activeForeground": p.white_dark,
+  "titleBar.inactiveBackground": p.bg_dark,
+  "titleBar.inactiveForeground": dim,
+  "titleBar.border": p.bg_dark,
+  "window.activeBorder": p.border,
+  "window.inactiveBorder": p.bg_secondary,
+  "commandCenter.background": p.bg_secondary,
+  "commandCenter.foreground": p.white_dark,
+  "commandCenter.activeBackground": p.bg_highlight,
+  "commandCenter.border": p.border,
+  "commandCenter.inactiveBorder": p.bg_secondary,
+
+  // ── Activity bar ─────────────────────────────────────────────────
+  "activityBar.background": p.bg_dark,
+  "activityBar.foreground": p.white_bright,
+  "activityBar.inactiveForeground": dim,
+  "activityBar.border": p.bg_dark,
+  "activityBar.activeBorder": accent,
+  "activityBar.activeBackground": p.bg_primary,
+  "activityBarBadge.background": p.blue_bright,
+  "activityBarBadge.foreground": p.bg_primary,
+  "activityBarTop.foreground": p.white_bright,
+  "activityBarTop.inactiveForeground": dim,
+  "activityBarTop.activeBorder": accent,
+
+  // ── Side bar ─────────────────────────────────────────────────────
+  "sideBar.background": p.bg_dark,
+  "sideBar.foreground": p.white_dark,
+  "sideBar.border": p.bg_dark,
+  "sideBarTitle.foreground": p.white_dark,
+  "sideBarSectionHeader.background": p.bg_dark,
+  "sideBarSectionHeader.foreground": p.white_bright,
+  "sideBarSectionHeader.border": p.bg_secondary,
+  "sideBarStickyScroll.background": p.bg_dark,
+
+  // ── Lists & trees ────────────────────────────────────────────────
+  "list.activeSelectionBackground": selection,
+  "list.activeSelectionForeground": p.white_bright,
+  "list.activeSelectionIconForeground": p.white_bright,
+  "list.inactiveSelectionBackground": p.bg_highlight,
+  "list.inactiveSelectionForeground": p.white_bright,
+  "list.hoverBackground": p.bg_secondary,
+  "list.hoverForeground": p.white_bright,
+  "list.focusBackground": selection,
+  "list.focusForeground": p.white_bright,
+  "list.focusOutline": a(accent, 0.6),
+  "list.focusHighlightForeground": p.yellow_bright,
+  "list.highlightForeground": p.yellow_bright,
+  "list.dropBackground": a(p.blue_dark, 0.6),
+  "list.errorForeground": error,
+  "list.warningForeground": warning,
+  "list.invalidItemForeground": error,
+  "list.deemphasizedForeground": dim,
+  "list.filterMatchBackground": a(p.yellow_bright, 0.25),
+  "listFilterWidget.background": p.bg_secondary,
+  "listFilterWidget.outline": accent,
+  "listFilterWidget.noMatchesOutline": error,
+  "tree.indentGuidesStroke": p.border,
+  "tree.inactiveIndentGuidesStroke": p.bg_highlight,
+
+  // ── Editor groups & tabs ─────────────────────────────────────────
+  "editorGroup.border": p.bg_secondary,
+  "editorGroup.dropBackground": a(p.blue_dark, 0.5),
+  "editorGroupHeader.tabsBackground": p.bg_dark,
+  "editorGroupHeader.tabsBorder": p.bg_dark,
+  "editorGroupHeader.noTabsBackground": p.bg_primary,
+  "tab.activeBackground": p.bg_primary,
+  "tab.activeForeground": p.white_bright,
+  "tab.activeBorderTop": accent,
+  "tab.activeBorder": p.bg_primary,
+  "tab.inactiveBackground": p.bg_dark,
+  "tab.inactiveForeground": dim,
+  "tab.unfocusedActiveForeground": p.white_dark,
+  "tab.unfocusedActiveBorderTop": p.border,
+  "tab.unfocusedInactiveForeground": dim,
+  "tab.hoverBackground": p.bg_secondary,
+  "tab.hoverForeground": p.white_bright,
+  "tab.border": p.bg_dark,
+  "tab.lastPinnedBorder": p.border,
+  "tab.activeModifiedBorder": p.yellow_bright,
+  "tab.inactiveModifiedBorder": a(p.yellow_bright, 0.5),
+  "breadcrumb.foreground": dim,
+  "breadcrumb.focusForeground": p.white_bright,
+  "breadcrumb.activeSelectionForeground": p.white_bright,
+  "breadcrumb.background": p.bg_primary,
+  "breadcrumbPicker.background": p.bg_secondary,
+
+  // ── Editor ───────────────────────────────────────────────────────
+  "editor.background": p.bg_primary,
+  "editor.foreground": fg,
+  "editorLineNumber.foreground": dim,
+  "editorLineNumber.activeForeground": p.white_bright,
+  "editorLineNumber.dimmedForeground": p.border,
+  "editorCursor.foreground": p.yellow_bright,
+  "editorCursor.background": p.bg_primary,
+  "editor.lineHighlightBackground": p.bg_secondary,
+  "editor.lineHighlightBorder": "#00000000",
+  "editor.selectionBackground": textSelection,
+  "editor.inactiveSelectionBackground": a(textSelection, 0.45),
+  "editor.selectionHighlightBackground": a(p.blue_bright, 0.2),
+  "editor.wordHighlightBackground": p.bg_highlight,
+  "editor.wordHighlightStrongBackground": p.bg_highlight,
+  "editor.wordHighlightStrongBorder": a(p.blue_bright, 0.5),
+  "editor.findMatchBackground": a(p.cyan_bright, 0.45),
+  "editor.findMatchBorder": p.cyan_bright,
+  "editor.findMatchHighlightBackground": a(p.yellow_bright, 0.3),
+  "editor.findRangeHighlightBackground": a(p.bg_highlight, 0.6),
+  "editor.rangeHighlightBackground": a(p.bg_highlight, 0.6),
+  "editor.hoverHighlightBackground": a(p.bg_highlight, 0.8),
+  "editor.linkedEditingBackground": a(p.blue_dark, 0.5),
+  "editor.foldBackground": a(p.bg_highlight, 0.5),
+  "editor.foldPlaceholderForeground": comment,
+  "editorLink.activeForeground": p.blue_bright,
+  "editorWhitespace.foreground": p.bg_highlight,
+  "editorIndentGuide.background1": p.bg_highlight,
+  "editorIndentGuide.activeBackground1": p.border,
+  "editorCodeLens.foreground": comment,
+  "editorInlayHint.foreground": dim,
+  "editorInlayHint.background": p.bg_secondary,
+  "editorBracketMatch.background": p.bg_highlight,
+  "editorBracketMatch.border": p.border,
+  "editorBracketHighlight.foreground1": p.white_dark,
+  "editorBracketHighlight.foreground2": p.magenta_bright,
+  "editorBracketHighlight.foreground3": p.cyan_bright,
+  "editorBracketHighlight.foreground4": p.yellow_bright,
+  "editorBracketHighlight.foreground5": p.blue_bright,
+  "editorBracketHighlight.foreground6": p.green_bright,
+  "editorBracketHighlight.unexpectedBracket.foreground": error,
+  "editorUnnecessaryCode.opacity": "#00000088",
+  "editorGhostText.foreground": dim,
+  "editorRuler.foreground": p.bg_highlight,
+  "editorStickyScroll.background": p.bg_primary,
+  "editorStickyScroll.shadow": "#00000066",
+  "editorStickyScrollHover.background": p.bg_secondary,
+
+  // Diagnostics
+  "editorError.foreground": error,
+  "editorWarning.foreground": warning,
+  "editorInfo.foreground": info,
+  "editorHint.foreground": hint,
+  "problemsErrorIcon.foreground": error,
+  "problemsWarningIcon.foreground": warning,
+  "problemsInfoIcon.foreground": info,
+
+  // Gutter
+  "editorGutter.background": p.bg_primary,
+  "editorGutter.addedBackground": p.green_bright,
+  "editorGutter.modifiedBackground": p.yellow_bright,
+  "editorGutter.deletedBackground": p.red_bright,
+  "editorGutter.foldingControlForeground": dim,
+
+  // Overview ruler
+  "editorOverviewRuler.border": "#00000000",
+  "editorOverviewRuler.errorForeground": error,
+  "editorOverviewRuler.warningForeground": warning,
+  "editorOverviewRuler.infoForeground": info,
+  "editorOverviewRuler.addedForeground": a(p.green_bright, 0.7),
+  "editorOverviewRuler.modifiedForeground": a(p.yellow_bright, 0.7),
+  "editorOverviewRuler.deletedForeground": a(p.red_bright, 0.7),
+  "editorOverviewRuler.findMatchForeground": p.yellow_bright,
+  "editorOverviewRuler.selectionHighlightForeground": p.blue_bright,
+
+  // Minimap
+  "minimap.background": p.bg_primary,
+  "minimap.selectionHighlight": selection,
+  "minimap.findMatchHighlight": p.yellow_bright,
+  "minimap.errorHighlight": error,
+  "minimap.warningHighlight": warning,
+  "minimapGutter.addedBackground": p.green_bright,
+  "minimapGutter.modifiedBackground": p.yellow_bright,
+  "minimapGutter.deletedBackground": p.red_bright,
+
+  // Scrollbar
+  "scrollbar.shadow": "#00000066",
+  "scrollbarSlider.background": a(p.border, 0.4),
+  "scrollbarSlider.hoverBackground": a(p.border, 0.7),
+  "scrollbarSlider.activeBackground": p.border,
+
+  // ── Widgets (find, hover, suggest) ───────────────────────────────
+  "editorWidget.background": p.bg_secondary,
+  "editorWidget.foreground": fg,
+  "editorWidget.border": p.border,
+  "editorWidget.resizeBorder": accent,
+  "editorHoverWidget.background": p.bg_secondary,
+  "editorHoverWidget.border": p.border,
+  "editorHoverWidget.statusBarBackground": p.bg_highlight,
+  "editorSuggestWidget.background": p.bg_secondary,
+  "editorSuggestWidget.border": p.border,
+  "editorSuggestWidget.foreground": fg,
+  "editorSuggestWidget.selectedBackground": selection,
+  "editorSuggestWidget.selectedForeground": p.white_bright,
+  "editorSuggestWidget.highlightForeground": p.blue_bright,
+  "editorSuggestWidget.focusHighlightForeground": p.cyan_bright,
+  "editorSuggestWidgetStatus.foreground": comment,
+  "editorMarkerNavigation.background": p.bg_secondary,
+  "editorMarkerNavigationError.background": error,
+  "editorMarkerNavigationWarning.background": warning,
+  "editorMarkerNavigationInfo.background": info,
+  "peekView.border": accent,
+  "peekViewTitle.background": p.bg_secondary,
+  "peekViewTitleLabel.foreground": p.white_bright,
+  "peekViewTitleDescription.foreground": comment,
+  "peekViewEditor.background": p.bg_dark,
+  "peekViewEditor.matchHighlightBackground": a(p.yellow_bright, 0.3),
+  "peekViewEditorGutter.background": p.bg_dark,
+  "peekViewResult.background": p.bg_secondary,
+  "peekViewResult.fileForeground": p.white_bright,
+  "peekViewResult.lineForeground": p.white_dark,
+  "peekViewResult.matchHighlightBackground": a(p.yellow_bright, 0.3),
+  "peekViewResult.selectionBackground": selection,
+  "peekViewResult.selectionForeground": p.white_bright,
+
+  // ── Inputs & controls ────────────────────────────────────────────
+  "input.background": p.bg_dark,
+  "input.foreground": fg,
+  "input.border": p.border,
+  "input.placeholderForeground": dim,
+  "inputOption.activeBackground": a(p.blue_bright, 0.3),
+  "inputOption.activeBorder": accent,
+  "inputOption.activeForeground": p.white_bright,
+  "inputValidation.errorBackground": p.diff_delete_bg,
+  "inputValidation.errorBorder": error,
+  "inputValidation.warningBackground": p.diff_change_bg,
+  "inputValidation.warningBorder": warning,
+  "inputValidation.infoBackground": p.bg_highlight,
+  "inputValidation.infoBorder": info,
+  "dropdown.background": p.bg_secondary,
+  "dropdown.listBackground": p.bg_secondary,
+  "dropdown.border": p.border,
+  "dropdown.foreground": fg,
+  "checkbox.background": p.bg_dark,
+  "checkbox.border": p.border,
+  "checkbox.foreground": fg,
+  "button.background": p.blue_dark,
+  "button.foreground": p.white_bright,
+  "button.hoverBackground": "#2e5a7a",
+  "button.border": "#00000000",
+  "button.separator": a(p.white_bright, 0.4),
+  "button.secondaryBackground": p.bg_highlight,
+  "button.secondaryForeground": p.white_bright,
+  "button.secondaryHoverBackground": p.border,
+  "badge.background": p.blue_bright,
+  "badge.foreground": p.bg_primary,
+  "keybindingLabel.background": p.bg_highlight,
+  "keybindingLabel.foreground": p.white_bright,
+  "keybindingLabel.border": p.border,
+  "keybindingLabel.bottomBorder": p.border,
+
+  // ── Quick input / command palette ────────────────────────────────
+  "quickInput.background": p.bg_secondary,
+  "quickInput.foreground": fg,
+  "quickInputTitle.background": p.bg_highlight,
+  "quickInputList.focusBackground": selection,
+  "quickInputList.focusForeground": p.white_bright,
+  "quickInputList.focusIconForeground": p.white_bright,
+  "pickerGroup.foreground": p.cyan_bright,
+  "pickerGroup.border": p.border,
+
+  // ── Menus ────────────────────────────────────────────────────────
+  "menu.background": p.bg_secondary,
+  "menu.foreground": fg,
+  "menu.selectionBackground": selection,
+  "menu.selectionForeground": p.white_bright,
+  "menu.separatorBackground": p.border,
+  "menu.border": p.border,
+  "menubar.selectionBackground": p.bg_highlight,
+  "menubar.selectionForeground": p.white_bright,
+
+  // ── Panel ────────────────────────────────────────────────────────
+  "panel.background": p.bg_dark,
+  "panel.border": p.bg_secondary,
+  "panelTitle.activeForeground": p.white_bright,
+  "panelTitle.inactiveForeground": dim,
+  "panelTitle.activeBorder": accent,
+  "panelInput.border": p.border,
+  "panelSection.border": p.bg_secondary,
+  "panelSectionHeader.background": p.bg_secondary,
+  "outputView.background": p.bg_dark,
+
+  // ── Status bar ───────────────────────────────────────────────────
+  "statusBar.background": p.bg_secondary,
+  "statusBar.foreground": p.white_dark,
+  "statusBar.border": p.bg_secondary,
+  "statusBar.noFolderBackground": p.bg_secondary,
+  "statusBar.noFolderForeground": p.white_dark,
+  "statusBar.debuggingBackground": p.magenta_dark,
+  "statusBar.debuggingForeground": p.bg_primary,
+  "statusBar.debuggingBorder": p.magenta_dark,
+  "statusBar.focusBorder": accent,
+  "statusBarItem.hoverBackground": p.bg_highlight,
+  "statusBarItem.activeBackground": p.border,
+  "statusBarItem.prominentBackground": p.blue_dark,
+  "statusBarItem.prominentForeground": p.white_bright,
+  "statusBarItem.prominentHoverBackground": "#2e5a7a",
+  "statusBarItem.remoteBackground": p.blue_bright,
+  "statusBarItem.remoteForeground": p.bg_primary,
+  "statusBarItem.remoteHoverBackground": p.cyan_bright,
+  "statusBarItem.errorBackground": p.red_dark,
+  "statusBarItem.errorForeground": p.bg_primary,
+  "statusBarItem.warningBackground": p.yellow_dark,
+  "statusBarItem.warningForeground": p.bg_primary,
+
+  // ── Notifications ────────────────────────────────────────────────
+  "notifications.background": p.bg_secondary,
+  "notifications.foreground": fg,
+  "notifications.border": p.border,
+  "notificationCenter.border": p.border,
+  "notificationCenterHeader.background": p.bg_highlight,
+  "notificationCenterHeader.foreground": p.white_bright,
+  "notificationToast.border": p.border,
+  "notificationLink.foreground": p.blue_bright,
+  "notificationsErrorIcon.foreground": error,
+  "notificationsWarningIcon.foreground": warning,
+  "notificationsInfoIcon.foreground": info,
+
+  // ── Git decorations ──────────────────────────────────────────────
+  "gitDecoration.addedResourceForeground": p.green_bright,
+  "gitDecoration.untrackedResourceForeground": p.green_dark,
+  "gitDecoration.modifiedResourceForeground": p.yellow_bright,
+  "gitDecoration.stageModifiedResourceForeground": p.yellow_dark,
+  "gitDecoration.deletedResourceForeground": p.red_bright,
+  "gitDecoration.stageDeletedResourceForeground": p.red_dark,
+  "gitDecoration.renamedResourceForeground": p.cyan_bright,
+  "gitDecoration.conflictingResourceForeground": p.magenta_bright,
+  "gitDecoration.ignoredResourceForeground": dim,
+  "gitDecoration.submoduleResourceForeground": p.blue_bright,
+
+  // ── Diff editor ──────────────────────────────────────────────────
+  "diffEditor.insertedLineBackground": p.diff_add_bg,
+  "diffEditor.insertedTextBackground": a(p.green_bright, 0.25),
+  "diffEditor.removedLineBackground": p.diff_delete_bg,
+  "diffEditor.removedTextBackground": a(p.red_bright, 0.25),
+  "diffEditor.diagonalFill": p.bg_highlight,
+  "diffEditor.border": p.bg_secondary,
+  "diffEditorGutter.insertedLineBackground": p.diff_add_bg,
+  "diffEditorGutter.removedLineBackground": p.diff_delete_bg,
+  "diffEditorOverview.insertedForeground": a(p.green_bright, 0.6),
+  "diffEditorOverview.removedForeground": a(p.red_bright, 0.6),
+
+  // Merge conflicts
+  "merge.currentHeaderBackground": a(p.green_bright, 0.4),
+  "merge.currentContentBackground": p.diff_add_bg,
+  "merge.incomingHeaderBackground": a(p.blue_bright, 0.4),
+  "merge.incomingContentBackground": a(p.blue_dark, 0.4),
+  "merge.commonHeaderBackground": a(p.border, 0.6),
+  "merge.commonContentBackground": a(p.border, 0.3),
+
+  // ── Terminal (matches the kitty / alacritty ports) ───────────────
+  "terminal.background": p.bg_dark,
+  "terminal.foreground": p.white_dark,
+  "terminal.border": p.bg_secondary,
+  "terminal.selectionBackground": textSelection,
+  "terminalCursor.foreground": p.white_dark,
+  "terminalCursor.background": p.bg_primary,
+  "terminal.ansiBlack": p.black_dark,
+  "terminal.ansiRed": p.red_dark,
+  "terminal.ansiGreen": p.green_dark,
+  "terminal.ansiYellow": p.yellow_dark,
+  "terminal.ansiBlue": p.blue_bright, // blue_dark is too dark for text on bg
+  "terminal.ansiMagenta": p.magenta_dark,
+  "terminal.ansiCyan": p.cyan_dark,
+  "terminal.ansiWhite": p.white_dark,
+  "terminal.ansiBrightBlack": p.black_bright,
+  "terminal.ansiBrightRed": p.red_bright,
+  "terminal.ansiBrightGreen": p.green_bright,
+  "terminal.ansiBrightYellow": p.yellow_bright,
+  "terminal.ansiBrightBlue": p.blue_bright,
+  "terminal.ansiBrightMagenta": p.magenta_bright,
+  "terminal.ansiBrightCyan": p.cyan_bright,
+  "terminal.ansiBrightWhite": p.white_bright,
+
+  // ── Debug ────────────────────────────────────────────────────────
+  "debugToolBar.background": p.bg_secondary,
+  "debugToolBar.border": p.border,
+  "editor.stackFrameHighlightBackground": a(p.yellow_bright, 0.2),
+  "editor.focusedStackFrameHighlightBackground": a(p.green_bright, 0.2),
+  "debugIcon.breakpointForeground": p.red_bright,
+  "debugIcon.breakpointUnverifiedForeground": dim,
+  "debugIcon.startForeground": p.green_bright,
+  "debugIcon.pauseForeground": p.yellow_bright,
+  "debugIcon.stopForeground": p.red_bright,
+  "debugIcon.continueForeground": p.blue_bright,
+  "debugIcon.restartForeground": p.green_bright,
+  "debugIcon.stepOverForeground": p.blue_bright,
+  "debugIcon.stepIntoForeground": p.blue_bright,
+  "debugIcon.stepOutForeground": p.blue_bright,
+  "debugTokenExpression.name": p.magenta_bright,
+  "debugTokenExpression.value": p.white_dark,
+  "debugTokenExpression.string": string,
+  "debugTokenExpression.number": constant,
+  "debugTokenExpression.boolean": constant,
+  "debugTokenExpression.error": error,
+
+  // ── Testing ──────────────────────────────────────────────────────
+  "testing.iconPassed": p.green_bright,
+  "testing.iconFailed": p.red_bright,
+  "testing.iconErrored": p.red_dark,
+  "testing.iconQueued": p.yellow_bright,
+  "testing.iconUnset": dim,
+  "testing.iconSkipped": dim,
+  "testing.runAction": p.green_bright,
+
+  // ── Symbol icons (match the Neovim completion kinds) ─────────────
+  "symbolIcon.arrayForeground": p.cyan_bright,
+  "symbolIcon.booleanForeground": constant,
+  "symbolIcon.classForeground": type,
+  "symbolIcon.colorForeground": p.magenta_bright,
+  "symbolIcon.constantForeground": constant,
+  "symbolIcon.constructorForeground": type,
+  "symbolIcon.enumeratorForeground": type,
+  "symbolIcon.enumeratorMemberForeground": constant,
+  "symbolIcon.eventForeground": p.yellow_bright,
+  "symbolIcon.fieldForeground": p.white_bright,
+  "symbolIcon.fileForeground": p.blue_bright,
+  "symbolIcon.folderForeground": p.blue_bright,
+  "symbolIcon.functionForeground": func,
+  "symbolIcon.interfaceForeground": type,
+  "symbolIcon.keyForeground": p.magenta_bright,
+  "symbolIcon.keywordForeground": keyword,
+  "symbolIcon.methodForeground": func,
+  "symbolIcon.moduleForeground": p.cyan_dark,
+  "symbolIcon.namespaceForeground": p.cyan_dark,
+  "symbolIcon.nullForeground": constant,
+  "symbolIcon.numberForeground": constant,
+  "symbolIcon.objectForeground": type,
+  "symbolIcon.operatorForeground": operator,
+  "symbolIcon.packageForeground": p.cyan_dark,
+  "symbolIcon.propertyForeground": p.white_bright,
+  "symbolIcon.referenceForeground": p.cyan_bright,
+  "symbolIcon.snippetForeground": p.green_bright,
+  "symbolIcon.stringForeground": string,
+  "symbolIcon.structForeground": type,
+  "symbolIcon.textForeground": p.white_dark,
+  "symbolIcon.typeParameterForeground": type,
+  "symbolIcon.unitForeground": constant,
+  "symbolIcon.variableForeground": identifier,
+
+  // ── Misc ─────────────────────────────────────────────────────────
+  "editorOverviewRuler.bracketMatchForeground": p.border,
+  "settings.headerForeground": p.white_bright,
+  "settings.modifiedItemIndicator": p.yellow_bright,
+  "settings.focusedRowBackground": p.bg_secondary,
+  "settings.rowHoverBackground": a(p.bg_secondary, 0.6),
+  "welcomePage.tileBackground": p.bg_secondary,
+  "welcomePage.tileHoverBackground": p.bg_highlight,
+  "walkThrough.embeddedEditorBackground": p.bg_dark,
+  "charts.foreground": fg,
+  "charts.lines": p.border,
+  "charts.red": p.red_bright,
+  "charts.blue": p.blue_bright,
+  "charts.yellow": p.yellow_bright,
+  "charts.orange": p.yellow_dark,
+  "charts.green": p.green_bright,
+  "charts.purple": p.magenta_bright,
+};
+
+// Font styles follow the Neovim defaults:
+// comments italic, keywords bold, functions bold, types bold italic.
+const tokenColors = [
+  {
+    name: "Comments",
+    scope: ["comment", "punctuation.definition.comment"],
+    settings: { foreground: comment, fontStyle: "italic" },
+  },
+  {
+    name: "Doc comment tags",
+    scope: [
+      "comment.block.documentation storage.type",
+      "comment.block.documentation entity.name.type",
+      "storage.type.class.jsdoc",
+      "keyword.other.phpdoc",
+    ],
+    settings: { foreground: p.cyan_dark, fontStyle: "italic" },
+  },
+  {
+    name: "Doc comment parameters",
+    scope: ["comment.block.documentation variable", "variable.other.jsdoc"],
+    settings: { foreground: func, fontStyle: "italic" },
+  },
+  {
+    name: "Strings",
+    scope: ["string", "punctuation.definition.string"],
+    settings: { foreground: string },
+  },
+  {
+    name: "Docstrings",
+    scope: ["string.quoted.docstring"],
+    settings: { foreground: string, fontStyle: "italic" },
+  },
+  {
+    name: "Escapes, regex, interpolation",
+    scope: [
+      "constant.character.escape",
+      "string.regexp",
+      "constant.other.character-class.regexp",
+      "keyword.operator.quantifier.regexp",
+      "punctuation.section.embedded",
+      "punctuation.definition.template-expression",
+    ],
+    settings: { foreground: p.cyan_bright },
+  },
+  {
+    name: "Numbers, booleans, constants",
+    scope: [
+      "constant.numeric",
+      "constant.language",
+      "constant.character",
+      "constant.other",
+      "variable.other.constant",
+      "variable.other.enummember",
+      "support.constant",
+    ],
+    settings: { foreground: constant },
+  },
+  {
+    name: "Built-in constants",
+    scope: ["constant.language", "support.constant"],
+    settings: { fontStyle: "italic" },
+  },
+  {
+    name: "Keywords",
+    scope: [
+      "keyword",
+      "keyword.control",
+      "storage.type",
+      "storage.modifier",
+      "keyword.other",
+    ],
+    settings: { foreground: keyword, fontStyle: "bold" },
+  },
+  {
+    name: "Return",
+    scope: ["keyword.control.flow.return", "keyword.control.return"],
+    settings: { foreground: keyword, fontStyle: "bold italic" },
+  },
+  {
+    name: "Operators",
+    scope: [
+      "keyword.operator",
+      "punctuation.accessor",
+      "punctuation.separator.key-value",
+    ],
+    settings: { foreground: operator, fontStyle: "" },
+  },
+  {
+    name: "Word operators",
+    scope: [
+      "keyword.operator.new",
+      "keyword.operator.expression",
+      "keyword.operator.logical.python",
+      "keyword.operator.word",
+      "keyword.operator.sizeof",
+      "keyword.operator.instanceof",
+      "keyword.operator.typeof",
+    ],
+    settings: { foreground: keyword, fontStyle: "" },
+  },
+  {
+    name: "Imports and preprocessor",
+    scope: [
+      "keyword.control.import",
+      "keyword.control.export",
+      "keyword.control.from",
+      "keyword.control.directive",
+      "meta.preprocessor",
+      "keyword.other.import",
+      "keyword.other.use",
+      "keyword.other.package",
+    ],
+    settings: { foreground: p.yellow_bright, fontStyle: "" },
+  },
+  {
+    name: "Macros",
+    scope: ["entity.name.function.preprocessor", "entity.name.function.macro"],
+    settings: { foreground: p.yellow_bright },
+  },
+  {
+    name: "Functions",
+    scope: [
+      "entity.name.function",
+      "meta.function-call entity.name.function",
+      "support.function",
+      "variable.function",
+    ],
+    settings: { foreground: func, fontStyle: "bold" },
+  },
+  {
+    name: "Function calls",
+    scope: [
+      "meta.function-call.generic",
+      "meta.function-call entity.name.function",
+      "meta.method-call entity.name.function",
+    ],
+    settings: { foreground: func, fontStyle: "" },
+  },
+  {
+    name: "Built-in functions",
+    scope: ["support.function.builtin", "support.function.std"],
+    settings: { foreground: p.cyan_bright, fontStyle: "" },
+  },
+  {
+    name: "Types and classes",
+    scope: [
+      "entity.name.type",
+      "entity.name.class",
+      "entity.name.struct",
+      "entity.name.enum",
+      "entity.name.interface",
+      "entity.name.trait",
+      "entity.other.inherited-class",
+      "support.class",
+      "support.type",
+      "storage.type.class",
+    ],
+    settings: { foreground: type, fontStyle: "bold italic" },
+  },
+  {
+    name: "Primitive types",
+    scope: ["support.type.primitive", "storage.type.primitive", "storage.type.built-in"],
+    settings: { foreground: p.cyan_dark, fontStyle: "italic" },
+  },
+  {
+    name: "Namespaces and modules",
+    scope: [
+      "entity.name.namespace",
+      "entity.name.module",
+      "entity.name.package",
+      "support.other.namespace",
+      "storage.modifier.import",
+      "storage.modifier.package",
+    ],
+    settings: { foreground: p.cyan_dark, fontStyle: "" },
+  },
+  {
+    name: "Variables",
+    scope: ["variable", "variable.other", "meta.definition.variable"],
+    settings: { foreground: identifier },
+  },
+  {
+    name: "Built-in variables (this, self, super)",
+    scope: [
+      "variable.language",
+      "variable.language.this",
+      "variable.language.self",
+      "variable.language.super",
+    ],
+    settings: { foreground: p.magenta_dark, fontStyle: "italic" },
+  },
+  {
+    name: "Parameters",
+    scope: ["variable.parameter", "meta.parameter"],
+    settings: { foreground: func, fontStyle: "" },
+  },
+  {
+    name: "Properties and members",
+    scope: [
+      "variable.other.property",
+      "variable.other.object.property",
+      "variable.other.member",
+      "support.variable.property",
+      "meta.object-literal.key",
+      "entity.name.variable.field",
+    ],
+    settings: { foreground: p.white_bright },
+  },
+  {
+    name: "Decorators and attributes",
+    scope: [
+      "meta.decorator",
+      "entity.name.function.decorator",
+      "punctuation.decorator",
+      "meta.attribute",
+      "entity.other.attribute-name.pragma",
+      "storage.type.annotation",
+    ],
+    settings: { foreground: p.cyan_dark, fontStyle: "italic" },
+  },
+  {
+    name: "Labels",
+    scope: ["entity.name.label", "entity.name.goto-label"],
+    settings: { foreground: keyword },
+  },
+  {
+    name: "Punctuation",
+    scope: [
+      "punctuation",
+      "meta.brace",
+      "punctuation.definition.parameters",
+      "punctuation.terminator",
+      "punctuation.separator",
+    ],
+    settings: { foreground: p.white_dark },
+  },
+  {
+    name: "Invalid",
+    scope: ["invalid", "invalid.illegal"],
+    settings: { foreground: error },
+  },
+  {
+    name: "Deprecated",
+    scope: ["invalid.deprecated"],
+    settings: { foreground: comment, fontStyle: "strikethrough" },
+  },
+
+  // ── HTML / XML / JSX ───────────────────────────────────────────────
+  {
+    name: "Tags",
+    scope: ["entity.name.tag", "support.class.component"],
+    settings: { foreground: p.magenta_bright, fontStyle: "" },
+  },
+  {
+    name: "Tag delimiters",
+    scope: ["punctuation.definition.tag"],
+    settings: { foreground: p.white_dark },
+  },
+  {
+    name: "Tag attributes",
+    scope: ["entity.other.attribute-name"],
+    settings: { foreground: p.cyan_dark, fontStyle: "" },
+  },
+
+  // ── CSS ────────────────────────────────────────────────────────────
+  {
+    name: "CSS properties",
+    scope: ["support.type.property-name", "support.type.vendored.property-name"],
+    settings: { foreground: p.white_bright, fontStyle: "" },
+  },
+  {
+    name: "CSS selectors",
+    scope: [
+      "entity.other.attribute-name.class.css",
+      "entity.other.attribute-name.id.css",
+      "entity.other.attribute-name.pseudo-class",
+      "entity.other.attribute-name.pseudo-element",
+    ],
+    settings: { foreground: p.cyan_bright },
+  },
+  {
+    name: "CSS values and units",
+    scope: [
+      "support.constant.property-value",
+      "keyword.other.unit",
+      "constant.other.color",
+    ],
+    settings: { foreground: constant, fontStyle: "" },
+  },
+  {
+    name: "CSS at-rules",
+    scope: ["keyword.control.at-rule", "punctuation.definition.keyword.css"],
+    settings: { foreground: keyword },
+  },
+  {
+    name: "CSS variables",
+    scope: ["variable.css", "variable.argument.css", "variable.scss"],
+    settings: { foreground: p.yellow_dark },
+  },
+
+  // ── JSON / YAML / TOML ─────────────────────────────────────────────
+  {
+    name: "JSON / YAML keys",
+    scope: [
+      "support.type.property-name.json",
+      "entity.name.tag.yaml",
+      "support.type.property-name.toml",
+      "entity.name.tag.toml",
+    ],
+    settings: { foreground: p.blue_bright },
+  },
+  {
+    name: "TOML tables",
+    scope: ["entity.other.attribute-name.table.toml"],
+    settings: { foreground: type },
+  },
+
+  // ── PHP (matches the Neovim tweaks) ────────────────────────────────
+  {
+    name: "PHP variables",
+    scope: ["variable.other.php", "punctuation.definition.variable.php"],
+    settings: { foreground: p.yellow_dark },
+  },
+  {
+    name: "PHP $this and superglobals",
+    scope: ["variable.language.this.php", "variable.other.global.safer.php"],
+    settings: { foreground: p.magenta_dark, fontStyle: "italic" },
+  },
+  {
+    name: "PHP properties",
+    scope: ["variable.other.property.php"],
+    settings: { foreground: p.white_bright },
+  },
+  {
+    name: "PHP modifiers",
+    scope: ["storage.modifier.php"],
+    settings: { foreground: keyword, fontStyle: "italic" },
+  },
+  {
+    name: "PHP open/close tags",
+    scope: ["punctuation.section.embedded.begin.php", "punctuation.section.embedded.end.php"],
+    settings: { foreground: p.red_dark },
+  },
+
+  // ── Shell ──────────────────────────────────────────────────────────
+  {
+    name: "Shell variables",
+    scope: ["variable.other.normal.shell", "variable.other.positional.shell", "variable.other.special.shell"],
+    settings: { foreground: p.yellow_dark },
+  },
+
+  // ── Markdown / markup ──────────────────────────────────────────────
+  {
+    name: "Headings",
+    scope: ["markup.heading", "entity.name.section"],
+    settings: { foreground: p.blue_bright, fontStyle: "bold" },
+  },
+  { scope: "heading.1.markdown", settings: { foreground: p.blue_bright } },
+  { scope: "heading.2.markdown", settings: { foreground: p.cyan_bright } },
+  { scope: "heading.3.markdown", settings: { foreground: p.green_bright } },
+  { scope: "heading.4.markdown", settings: { foreground: p.yellow_bright } },
+  { scope: "heading.5.markdown", settings: { foreground: p.magenta_bright } },
+  { scope: "heading.6.markdown", settings: { foreground: p.red_bright } },
+  { scope: "markup.bold", settings: { fontStyle: "bold" } },
+  { scope: "markup.italic", settings: { fontStyle: "italic" } },
+  { scope: "markup.strikethrough", settings: { fontStyle: "strikethrough" } },
+  { scope: "markup.underline", settings: { fontStyle: "underline" } },
+  {
+    name: "Quotes",
+    scope: ["markup.quote"],
+    settings: { foreground: comment, fontStyle: "italic" },
+  },
+  {
+    name: "Inline code",
+    scope: ["markup.inline.raw", "markup.raw.monospace"],
+    settings: { foreground: p.green_dark },
+  },
+  {
+    name: "Code blocks",
+    scope: ["markup.fenced_code.block", "markup.raw.block"],
+    settings: { foreground: p.white_dark },
+  },
+  {
+    name: "Links",
+    scope: ["markup.underline.link", "string.other.link.destination"],
+    settings: { foreground: p.blue_bright, fontStyle: "underline" },
+  },
+  {
+    name: "Link labels",
+    scope: ["string.other.link.title", "string.other.link.description"],
+    settings: { foreground: p.cyan_bright },
+  },
+  {
+    name: "List markers",
+    scope: ["punctuation.definition.list.begin.markdown", "beginning.punctuation.definition.list"],
+    settings: { foreground: p.magenta_bright },
+  },
+  {
+    name: "Diff inserted",
+    scope: ["markup.inserted", "punctuation.definition.inserted"],
+    settings: { foreground: p.green_bright },
+  },
+  {
+    name: "Diff changed",
+    scope: ["markup.changed", "punctuation.definition.changed"],
+    settings: { foreground: p.yellow_bright },
+  },
+  {
+    name: "Diff deleted",
+    scope: ["markup.deleted", "punctuation.definition.deleted"],
+    settings: { foreground: p.red_bright },
+  },
+  {
+    name: "Diff headers",
+    scope: ["meta.diff.header", "meta.diff.range"],
+    settings: { foreground: p.cyan_bright },
+  },
+];
+
+// Semantic tokens (LSP) — mirrors the @lsp.* links in the Neovim port.
+const semanticTokenColors = {
+  class: { foreground: type, bold: true, italic: true },
+  enum: { foreground: type, bold: true, italic: true },
+  interface: { foreground: type, bold: true, italic: true },
+  struct: { foreground: type, bold: true, italic: true },
+  type: { foreground: type, bold: true, italic: true },
+  typeParameter: { foreground: type, italic: true },
+  "*.defaultLibrary": { italic: true },
+  "type.defaultLibrary": { foreground: p.cyan_dark, italic: true },
+  enumMember: constant,
+  function: { foreground: func, bold: true },
+  method: { foreground: func, bold: true },
+  "function.defaultLibrary": { foreground: p.cyan_bright, bold: false },
+  macro: p.yellow_bright,
+  namespace: p.cyan_dark,
+  parameter: func,
+  property: p.white_bright,
+  variable: identifier,
+  "variable.readonly": constant,
+  "variable.defaultLibrary": { foreground: p.magenta_dark, italic: true },
+  decorator: { foreground: p.cyan_dark, italic: true },
+  keyword: { foreground: keyword, bold: true },
+  selfKeyword: { foreground: p.magenta_dark, italic: true },
+  "*.deprecated": { strikethrough: true },
+};
+
+const theme = {
+  $schema: "vscode://schemas/color-theme",
+  name: "lock-wood",
+  type: "dark",
+  semanticHighlighting: true,
+  colors,
+  tokenColors,
+  semanticTokenColors,
+};
+
+const out = fileURLToPath(new URL("../themes/lock-wood-color-theme.json", import.meta.url));
+writeFileSync(out, JSON.stringify(theme, null, 2) + "\n");
+console.log(`wrote ${out}`);
