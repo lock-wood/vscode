@@ -19,12 +19,8 @@ Bash
 
 
 
-A calm, muted dark colour scheme: charcoal backgrounds with dusty rose, sage
+A calm, muted dark colour scheme using [lock-wood](https://lock-wood.xyz): charcoal backgrounds with dusty rose, sage
 green, soft ochre, slate blue, mauve and muted cyan accents.
-
-The syntax mapping matches the [Neovim port](https://github.com/lock-wood/neovim),
-and the integrated terminal uses the same ANSI colours as the
-[kitty and alacritty ports](https://github.com/lock-wood/lock-wood-theme).
 
 ## Install
 
