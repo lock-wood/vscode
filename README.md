@@ -4,6 +4,21 @@
   <img src="./images/icon.png" width="128" alt="logo">
 </p>
 
+## Gallery
+Typescript
+
+![typescript](https://raw.githubusercontent.com/lock-wood/vscode/00265f544cafbd03f249338cdb2d7460f44ccb93/images/ts.png)
+
+Python
+
+![python](https://raw.githubusercontent.com/lock-wood/vscode/refs/heads/main/images/python.png)
+
+Bash
+
+![bash](https://raw.githubusercontent.com/lock-wood/vscode/refs/heads/main/images/bash.png)
+
+
+
 A calm, muted dark colour scheme: charcoal backgrounds with dusty rose, sage
 green, soft ochre, slate blue, mauve and muted cyan accents.
 
